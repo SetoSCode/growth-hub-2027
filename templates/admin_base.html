@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin Panel — Growth Hub 2027{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #FAF9F6; }
+        .font-editorial { font-family: 'Instrument Serif', serif; }
+    </style>
+</head>
+<body class="text-stone-900 min-h-screen flex flex-col">
+
+   <!-- Navbar Khusus Admin -->
+    <nav class="sticky top-0 z-50 bg-stone-900 text-stone-100 border-b border-stone-800">
+        <div class="max-w-5xl mx-auto px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand + Menu Utama -->
+            <div class="flex items-center gap-5 overflow-x-auto">
+                <a href="/admin" class="flex items-center gap-2 shrink-0 whitespace-nowrap">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span class="font-bold tracking-tight text-sm uppercase">Private Panel</span>
+                </a>
+
+                <div class="flex items-center gap-4 text-xs sm:text-sm font-medium whitespace-nowrap">
+                    <a href="/admin" class="{{ 'text-white font-semibold underline underline-offset-8 decoration-emerald-400' if request.path == '/admin' else 'text-stone-400 hover:text-white' }} transition">
+                        Daily Check-in
+                    </a>
+                    <a href="/admin/finance" class="{{ 'text-white font-semibold underline underline-offset-8 decoration-emerald-400' if request.path.startswith('/admin/finance') else 'text-stone-400 hover:text-white' }} transition">
+                        Dompet &amp; Keuangan
+                    </a>
+                    <a href="/admin/content" class="{{ 'text-white font-semibold underline underline-offset-8 decoration-emerald-400' if request.path.startswith('/admin/content') else 'text-stone-400 hover:text-white' }} transition">
+                        Kelola Konten
+                    </a>
+                    <a href="/admin/opportunities" class="{{ 'text-white font-semibold underline underline-offset-8 decoration-emerald-400' if request.path.startswith('/admin/opportunities') else 'text-stone-400 hover:text-white' }} transition">
+                        Opportunity Radar
+                    </a>
+                </div>
+            </div>
+
+            <!-- Tombol Aksi Kanan -->
+            <div class="flex items-center gap-3 text-xs shrink-0 whitespace-nowrap">
+                <a href="/" class="text-stone-300 hover:text-white transition">Lihat Publik ↗</a>
+                <a href="/logout" class="px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-red-600 text-stone-200 hover:text-white transition">
+                    Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-5 py-8">
+        <!-- Notifikasi Flash -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="mb-6 space-y-2">
+              {% for category, message in messages %}
+                <div class="px-4 py-3 rounded-xl text-sm border {{ 'bg-red-50 text-red-700 border-red-200' if category == 'error' else 'bg-emerald-50 text-emerald-800 border-emerald-200' }}">
+                  {{ message }}
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+</body>
+</html>

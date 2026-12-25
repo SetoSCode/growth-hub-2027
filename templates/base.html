@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Growth Hub 2027{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #FAF9F6; }
+        .font-editorial { font-family: 'Instrument Serif', serif; }
+    </style>
+</head>
+<body class="text-stone-900 min-h-screen flex flex-col">
+
+    <!-- Navbar Minimalis -->
+    <nav class="sticky top-0 z-50 bg-[#FAF9F6]/85 backdrop-blur-md border-b border-stone-200/80">
+        <div class="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+                <span class="font-bold tracking-tight text-sm uppercase">Growth Hub <span class="text-stone-400">2027</span></span>
+            </a>
+
+            <div class="flex items-center gap-6 text-sm font-medium">
+                <a href="/" class="{{ 'text-stone-950 font-semibold' if request.path == '/' else 'text-stone-500 hover:text-stone-900' }} transition">
+                    Beranda
+                </a>
+                <a href="/portfolio" class="{{ 'text-stone-950 font-semibold' if request.path == '/portfolio' else 'text-stone-500 hover:text-stone-900' }} transition">
+                    Portofolio &amp; Panggung
+                </a>
+                <a href="/social" class="{{ 'text-stone-950 font-semibold' if request.path == '/social' else 'text-stone-500 hover:text-stone-900' }} transition">
+                    Social
+                </a>
+                <a href="/opportunities" class="{{ 'text-stone-950 font-semibold' if request.path == '/opportunities' else 'text-stone-500 hover:text-stone-900' }} transition">
+                    Peluang
+                </a>
+
+                {% if session.get('user_id') %}
+                    <a href="/admin" class="px-3.5 py-1.5 rounded-full bg-emerald-700 text-white text-xs hover:bg-emerald-800 transition">
+                        Panel Admin
+                    </a>
+                {% else %}
+                    <a href="/login" class="px-3.5 py-1.5 rounded-full border border-stone-300 text-stone-700 text-xs hover:bg-stone-900 hover:text-white transition">
+                        Admin
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-5 py-10">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-stone-200/80 py-6 mt-12">
+        <div class="max-w-5xl mx-auto px-5 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-stone-500">
+            <p>Build in Public — Personal Growth &amp; Living Portfolio 2027</p>
+            <p>Dibangun dengan Python Flask &amp; MySQL</p>
+        </div>
+    </footer>
+
+</body>
+</html>

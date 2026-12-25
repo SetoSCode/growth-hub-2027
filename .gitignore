@@ -1,0 +1,14 @@
+# Rahasia & konfigurasi lokal (WAJIB diabaikan)
+.env
+
+# Cache & environment Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.venv/
+
+# File editor & OS
+.vscode/
+.DS_Store
+Thumbs.db

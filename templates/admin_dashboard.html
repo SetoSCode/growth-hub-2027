@@ -1,0 +1,113 @@
+{% extends "admin_base.html" %}
+{% block title %}Daily Check-in — Growth Hub 2027{% endblock %}
+
+{% block content %}
+<div class="mb-7">
+    <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">Rutinitas Harian</p>
+    <h1 class="font-editorial text-4xl mt-1">Halo, {{ session.get('full_name') }}</h1>
+    <p class="text-sm text-stone-500 mt-1">Catat progres hari ini. Data belajar &amp; workout langsung masuk ke heatmap publik, sedangkan refleksi tetap privat.</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- FORM DAILY CHECK-IN (Kiri) -->
+    <section class="lg:col-span-7 bg-white border border-stone-200 rounded-2xl p-6 shadow-sm">
+        <h2 class="text-base font-bold mb-5">Form Check-in</h2>
+
+        <form method="POST" action="/admin" class="space-y-4">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-stone-600 mb-1.5">Tanggal</label>
+                    <input type="date" name="log_date" value="{{ today_str }}" required
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-stone-900">
+                </div>
+
+                <div class="flex items-end">
+                    <label class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl border border-stone-300 cursor-pointer hover:bg-stone-50 transition">
+                        <input type="checkbox" name="did_workout" value="1"
+                            {{ 'checked' if today_log and today_log.did_workout else '' }}
+                            class="w-4 h-4 accent-emerald-600 rounded">
+                        <span class="text-sm font-medium text-stone-800">Sudah Workout Hari Ini</span>
+                    </label>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-stone-600 mb-1.5">Catatan Workout (Opsional)</label>
+                <input type="text" name="workout_note" value="{{ today_log.workout_note or '' if today_log else '' }}"
+                    placeholder="Contoh: Push up 3 set & jogging 20 menit"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-stone-900">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-stone-600 mb-1.5">Durasi Belajar / Kuliah (Menit)</label>
+                    <input type="number" min="0" name="study_minutes" value="{{ today_log.study_minutes if today_log else 0 }}"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-stone-900">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-stone-600 mb-1.5">Screen Time Sosmed (Menit)</label>
+                    <input type="number" min="0" name="screen_time_minutes" value="{{ today_log.screen_time_minutes if today_log else 0 }}"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-stone-900">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-stone-600 mb-1.5">Fokus Belajar / Kuliah Hari Ini</label>
+                <input type="text" name="study_note" value="{{ today_log.study_note or '' if today_log else '' }}"
+                    placeholder="Contoh: Latihan SQL JOIN & lanjut bikin fitur admin"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-stone-900">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-stone-600 mb-1.5">
+                    Refleksi Harian <span class="text-emerald-700 font-normal">(100% Privat)</span>
+                </label>
+                <textarea name="reflection" rows="3"
+                    placeholder="Apa yang berjalan baik hari ini? Apa yang mau diperbaiki besok?"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-stone-900">{{ today_log.reflection or '' if today_log else '' }}</textarea>
+            </div>
+
+            <button type="submit"
+                class="w-full bg-stone-900 text-white font-medium py-3 rounded-xl hover:bg-stone-800 transition text-sm">
+                Simpan Check-in
+            </button>
+        </form>
+    </section>
+
+    <!-- RIWAYAT 7 LOG TERAKHIR (Kanan) -->
+    <section class="lg:col-span-5 bg-white border border-stone-200 rounded-2xl p-6 shadow-sm">
+        <h2 class="text-base font-bold mb-4">Riwayat 7 Hari Terakhir</h2>
+
+        {% if recent_logs %}
+            <div class="space-y-3">
+                {% for log in recent_logs %}
+                <div class="p-4 rounded-xl border border-stone-200/80 bg-stone-50/50">
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                        <span class="font-bold text-stone-900">{{ log.log_date.strftime('%d %b %Y') }}</span>
+                        <span class="px-2 py-0.5 rounded-full {{ 'bg-emerald-100 text-emerald-800' if log.did_workout else 'bg-stone-200 text-stone-600' }}">
+                            {{ 'Workout ✓' if log.did_workout else 'Rest Day' }}
+                        </span>
+                    </div>
+                    <p class="text-xs text-stone-600">
+                        Belajar: <strong>{{ log.study_minutes }} mnt</strong> • Sosmed: <strong>{{ log.screen_time_minutes }} mnt</strong>
+                    </p>
+                    {% if log.study_note %}
+                        <p class="text-xs text-stone-500 mt-1">{{ log.study_note }}</p>
+                    {% endif %}
+                    {% if log.reflection %}
+                        <p class="text-xs text-stone-700 mt-2 pt-2 border-t border-stone-200/70 italic">
+                            "{{ log.reflection }}"
+                        </p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-sm text-stone-400 py-8 text-center">Belum ada catatan harian.</p>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}

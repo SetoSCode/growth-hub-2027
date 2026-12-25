@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Papan Peluang — Growth Hub 2027{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">Opportunity Board</p>
+        <h1 class="font-editorial text-4xl sm:text-5xl mt-1">Info Beasiswa, Magang &amp; Panggung</h1>
+        <p class="text-sm text-stone-500 mt-2 max-w-2xl">
+            Kurasi peluang aktif yang sedang kupantau sepanjang 2027 — dibagikan terbuka agar bisa ikut dimanfaatkan sesama mahasiswa.
+        </p>
+    </div>
+
+    <!-- Filter Kategori -->
+    <div class="inline-flex flex-wrap bg-white border border-stone-200 rounded-xl p-1 text-xs font-medium self-start">
+        <button onclick="filterOpp('all', this)" class="opp-btn px-3 py-2 rounded-lg bg-stone-900 text-white transition">Semua</button>
+        <button onclick="filterOpp('beasiswa', this)" class="opp-btn px-3 py-2 rounded-lg text-stone-600 hover:text-stone-900 transition">Beasiswa</button>
+        <button onclick="filterOpp('magang', this)" class="opp-btn px-3 py-2 rounded-lg text-stone-600 hover:text-stone-900 transition">Magang IT</button>
+        <button onclick="filterOpp('mc_gig', this)" class="opp-btn px-3 py-2 rounded-lg text-stone-600 hover:text-stone-900 transition">MC / Speaking</button>
+        <button onclick="filterOpp('lomba', this)" class="opp-btn px-3 py-2 rounded-lg text-stone-600 hover:text-stone-900 transition">Lomba</button>
+    </div>
+</div>
+
+{% if opportunities %}
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {% for opp in opportunities %}
+        <article data-category="{{ opp.category }}"
+                 class="opp-card bg-white border border-stone-200 rounded-2xl p-6 shadow-sm flex flex-col justify-between transition {{ 'opacity-65' if opp.is_expired else 'hover:border-stone-400' }}">
+            <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <!-- Badge Kategori -->
+                    <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full
+                        {% if opp.category == 'beasiswa' %}bg-emerald-50 text-emerald-800
+                        {% elif opp.category == 'magang' %}bg-slate-100 text-slate-800
+                        {% elif opp.category == 'mc_gig' %}bg-amber-50 text-amber-800
+                        {% else %}bg-purple-50 text-purple-800{% endif %}">
+                        {{ opp.category_label }}
+                    </span>
+
+                    <!-- Badge Countdown Deadline -->
+                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full
+                        {% if opp.urgency_badge == 'urgent' %}bg-red-50 text-red-700
+                        {% elif opp.urgency_badge == 'soon' %}bg-amber-50 text-amber-800
+                        {% elif opp.urgency_badge == 'expired' %}bg-stone-200 text-stone-600
+                        {% else %}bg-stone-100 text-stone-700{% endif %}">
+                        {{ opp.deadline_label }}
+                    </span>
+                </div>
+
+                <h2 class="text-lg font-bold text-stone-900 leading-snug">{{ opp.title }}</h2>
+
+                {% if opp.source_name %}
+                    <p class="text-xs font-medium text-stone-500 mt-1">Penyelenggara / Sumber: {{ opp.source_name }}</p>
+                {% endif %}
+
+                {% if opp.summary %}
+                    <p class="text-sm text-stone-600 mt-3 leading-relaxed">{{ opp.summary }}</p>
+                {% endif %}
+            </div>
+
+            <div class="flex items-center justify-between mt-5 pt-4 border-t border-stone-100 text-xs">
+                <span class="text-stone-400">
+                    Deadline: {{ opp.deadline.strftime('%d %b %Y') if opp.deadline else 'Fleksibel' }}
+                </span>
+                <a href="{{ opp.url }}" target="_blank" rel="noopener noreferrer"
+                   class="font-semibold text-stone-900 hover:text-emerald-700 transition">
+                    Info &amp; Pendaftaran ↗
+                </a>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="bg-white border border-stone-200 rounded-2xl p-12 text-center text-stone-400 text-sm">
+        Belum ada peluang publik yang dibagikan saat ini.
+    </div>
+{% endif %}
+
+<script>
+function filterOpp(category, clickedBtn) {
+    document.querySelectorAll('.opp-btn').forEach(btn => {
+        btn.classList.remove('bg-stone-900', 'text-white');
+        btn.classList.add('text-stone-600');
+    });
+    clickedBtn.classList.add('bg-stone-900', 'text-white');
+    clickedBtn.classList.remove('text-stone-600');
+
+    document.querySelectorAll('.opp-card').forEach(card => {
+        if (category === 'all' || card.dataset.category === category) {
+            card.style.display = 'flex';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Social &amp; Activity — Growth Hub 2027{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">Digital Footprint</p>
+    <h1 class="font-editorial text-4xl sm:text-5xl mt-1">Social &amp; Activity</h1>
+    <p class="text-sm text-stone-500 mt-2">Rekam transparansi durasi penggunaan media sosial serta kurasi unggahan pilihan.</p>
+</div>
+
+<!-- Ringkasan Screen Time -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
+    <div class="bg-stone-900 text-white rounded-2xl p-6 shadow-sm">
+        <p class="text-xs text-stone-400 uppercase tracking-wider font-semibold">Rata-rata Screen Time</p>
+        <p class="text-3xl font-bold mt-2">{{ avg_screen_hours }} <span class="text-sm font-normal text-stone-400">jam / hari</span></p>
+        <p class="text-xs text-stone-400 mt-2">Berdasarkan {{ logged_days }} hari yang tercatat</p>
+    </div>
+
+    <div class="sm:col-span-2 bg-white border border-stone-200 rounded-2xl p-6 shadow-sm flex flex-col justify-center">
+        <h2 class="text-sm font-bold text-stone-900">Kenapa Mencatat Durasi Sosmed?</h2>
+        <p class="text-sm text-stone-500 mt-1.5 leading-relaxed">
+            Bagian dari komitmen 2027 untuk menjadikan media sosial sebagai alat berkarya dan membangun relasi (<em>creator mode</em>), bukan sekadar konsumsi pasif.
+        </p>
+    </div>
+</div>
+
+<!-- Daftar Unggahan -->
+<h2 class="text-base font-bold mb-4">Etalase Unggahan Terbaru</h2>
+{% if posts %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
+        {% for post in posts %}
+        <a href="{{ post.post_url }}" target="_blank"
+           class="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm hover:border-stone-900 transition flex flex-col justify-between group">
+            <div>
+                <div class="flex items-center justify-between text-xs mb-3">
+                    <span class="font-semibold px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700">{{ post.platform }}</span>
+                    <span class="text-stone-400">{{ post.published_date.strftime('%d %b %Y') if post.published_date else '' }}</span>
+                </div>
+                <h3 class="font-semibold text-sm text-stone-900 group-hover:text-emerald-700 transition leading-snug">
+                    {{ post.title }}
+                </h3>
+            </div>
+            <p class="text-xs font-medium text-stone-500 mt-4">Buka unggahan ↗</p>
+        </a>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="bg-white border border-stone-200 rounded-2xl p-10 text-center text-stone-400 text-sm">
+        Belum ada unggahan media sosial yang ditampilkan.
+    </div>
+{% endif %}
+{% endblock %}
